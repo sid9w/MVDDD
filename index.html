@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .page {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 500px;
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #e91e63;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #e91e63;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .no-btn {
+            position: relative;
+        }
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option:hover {
+            background: #e91e63;
+            color: white;
+        }
+        .option.selected {
+            background: #4caf50;
+            color: white;
+        }
+        .final {
+            font-size: 1.5em;
+            color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div id="page0" class="page active">
+        <h1>Dudu, will you be my valentine?</h1>
+        <button id="yes-btn" class="yes-btn">Yes 💕</button>
+        <button id="no-btn" class="no-btn">No</button>
+    </div>
+
+    <div id="intro" class="page">
+        <h1>Great! But in order to be my valentine, you have to answer all the following questions correctly</h1>
+        <button onclick="nextPage(1)">Start Quiz</button>
+    </div>
+
+    <div id="q1" class="page">
+        <div class="question">1. Who is the leader of 'The Team'?</div>
+        <div class="options">
+            <div class="option" data-correct="false">a. Papa Mojo</div>
+            <div class="option" data-correct="false">b. Langdi Myna</div>
+            <div class="option" data-correct="false">c. Cunning Cat</div>
+            <div class="option" data-correct="false">d. Badmash Bakri</div>
+        </div>
+        <button id="next1" disabled>Next</button>
+    </div>
+
+    <div id="q2" class="page">
+        <div class="question">2. Which cafe did we first meet at?</div>
+        <div class="options">
+            <div class="option" data-correct="false">a. Cafe Moshes</div>
+            <div class="option" data-correct="false">b. Cafe Roshes</div>
+            <div class="option" data-correct="false">c. Cafe Koshish</div>
+            <div class="option" data-correct="false">d. Cafe Joshi</div>
+        </div>
+        <button id="next2" disabled>Next</button>
+    </div>
+
+    <div id="q3" class="page">
+        <div class="question">3. Which is your favourite?</div>
+        <div class="options">
+            <div class="option" data-correct="false">a. Coco</div>
+            <div class="option" data-correct="false">b. Damini</div>
+            <div class="option" data-correct="false">c. Capil</div>
+            <div class="option" data-correct="false">d. Munna</div>
+        </div>
+        <button id="next3" disabled>Next</button>
+    </div>
+
+    <div id="q4" class="page">
+        <div class="question">4. Which of these places was not invented by you?</div>
+        <div class="options">
+            <div class="option" data-correct="false">a. Papampure</div>
+            <div class="option" data-correct="false">b. Bainganwadi</div>
+            <div class="option" data-correct="false">c. Tumtumland</div>
+            <div class="option" data-correct="false">d. Elamkulam</div>
+        </div>
+        <button id="next4" disabled>Next</button>
+    </div>
+
+    <div id="final" class="page">
+        <h1 class="final">Yay! I knew you are always right, my Sunflower! Happy Valentines Day! 💖</h1>
+    </div>
+
+    <script>
+        // Slippery No button
+    const noBtn = document.getElementById('no-btn');
+    noBtn.addEventListener('mousemove', (e) => {
+        const rect = noBtn.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        noBtn.style.transform = `translate(${30 - x / 10}px, ${30 - y / 10}px)`;
+    });
+
+    // Yes button
+    document.getElementById('yes-btn').addEventListener('click', () => {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('intro').classList.add('active');
+    });
+
+    // Correct indices per question (0-based): q1=0(a), q2=0(a), q3=0(a), q4=3(d)
+    const correctAnswers = [0, 0, 0, 3];
+
+    function setupQuestion(pageId) {
+        const options = document.querySelectorAll(`#${pageId} .option`);
+        const nextBtn = document.getElementById(`next${pageId.slice(-1)}`);
+
+        // Set data-correct now
+        options.forEach((opt, idx) => {
+            opt.dataset.correct = (idx === correctAnswers[parseInt(pageId.slice(-1)) - 1]).toString();
+        });
+
+        let selectedIdx = -1;
+
+        options.forEach((opt, idx) => {
+            opt.onclick = () => {
+                options.forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                selectedIdx = idx;
+                const isCorrect = idx === correctAnswers[parseInt(pageId.slice(-1)) - 1];
+                if (isCorrect) {
+                    nextBtn.disabled = false;
+                    nextBtn.style.background = '#4caf50';
+                } else {
+                    alert('Oops! Try again. 😊');
+                }
+            };
+        });
+
+        nextBtn.onclick = () => {
+            const qNum = parseInt(pageId.slice(-1));
+            if (qNum === 4) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById('final').classList.add('active');
+            } else {
+                nextPage(qNum + 1);
+            }
+        };
+    }
+
+    function nextPage(pageNum) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const page = document.getElementById(`q${pageNum}`);
+        page.classList.add('active');
+        setupQuestion(`q${pageNum}`);
+    }
+
+    // Intro start
+    document.querySelector('#intro button').onclick = () => nextPage(1);
+    </script>
+</body>
+</html>
